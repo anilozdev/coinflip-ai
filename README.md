@@ -2,17 +2,17 @@
 
 > **Absürt derecede küçük yapay zekâ modelleri.** Trilyon parametre kimin umurunda? Burada modeller avuç içine sığar.
 
-🔗 **Canlı:** https://tiny-models.anil-oz.workers.dev · (eski adres `coinflip-ai.anil-oz.workers.dev` buraya yönlenir)
+🔗 **Canlı:** https://tiny-models.pages.dev · (eski `*.workers.dev` adresleri buraya yönlenir)
 
 ![Tiny Models](docs/hub.png)
 
 | Model | Parametre | Doğruluk | Adres |
 |---|---|---|---|
-| 🪙 **CoinFlip‑1P** | 1 | %50,0 (SOTA) | [/coin](https://tiny-models.anil-oz.workers.dev/coin) |
-| 🎲 **DiceRoll‑6P** | 6 | %16,7 (SOTA) | [/dice](https://tiny-models.anil-oz.workers.dev/dice) |
-| 🎯 **Tavla‑1.6K** | 1.601 | rastgeleye karşı %99,7 · sezgisel bota karşı %75,3 | [/tavla](https://tiny-models.anil-oz.workers.dev/tavla) |
-| 🀄 **Okey‑257** | 257 | 3 rastgele bota karşı %93,4 · 3 açgözlü bota karşı %24,0 (taban %25) | [/okey](https://tiny-models.anil-oz.workers.dev/okey) |
-| 🐱 **Kedi‑27K** | 27.044 | bardak takibi: ayrı test turlarında %100 (240/240), hız × değişim tablosu 900/900 (taban %33,3) | [/kedi](https://tiny-models.anil-oz.workers.dev/kedi) |
+| 🪙 **CoinFlip‑1P** | 1 | %50,0 (SOTA) | [/coin](https://tiny-models.pages.dev/coin) |
+| 🎲 **DiceRoll‑6P** | 6 | %16,7 (SOTA) | [/dice](https://tiny-models.pages.dev/dice) |
+| 🎯 **Tavla‑1.6K** | 1.601 | rastgeleye karşı %99,7 · sezgisel bota karşı %75,3 | [/tavla](https://tiny-models.pages.dev/tavla) |
+| 🀄 **Okey‑257** | 257 | 3 rastgele bota karşı %93,4 · 3 açgözlü bota karşı %24,0 (taban %25) | [/okey](https://tiny-models.pages.dev/okey) |
+| 🐱 **Kedi‑27K** | 27.044 | bardak takibi: ayrı test turlarında %100 (240/240), hız × değişim tablosu 900/900 (taban %33,3) | [/kedi](https://tiny-models.pages.dev/kedi) |
 | ✊ RockPaperScissors‑3P | 3 | yakında | — |
 | 🎱 Magic8Ball‑20P | 20 | yakında | — |
 
@@ -53,7 +53,7 @@ Sen + 3 bot. 106 taş (4 renk × 1–13 × 2 + 2 sahte okey), 14/15 dağıtım, 
 - Yeniden üret: `cd train-okey && for k in 0 1 2 3 4 5 6; do python3 datagen.py $k 10 & done; wait; python3 fit.py best.npz 20 && python3 evaluate.py best.npz 4000 0.03`, sonra `python3 scripts/build-onnx-okey.py train-okey/best.npz 0.03`.
 
 ### Kedi‑27K (bardak oyunu, sadece pikseller)
-Oyuncağı üç bardaktan birinin altına sakla, istediğin kadar karıştır (tıkla‑tıkla, sürükle ya da "rastgele karıştır ×N" + hız kaydırıcısı), sonra "Kedi, nerede?" de. Kedi patisiyle bir bardağa dokunur, bardak kalkar.
+Oyuncağı üç bardaktan birinin altına sakla, istediğin kadar karıştır (tıkla‑tıkla, sürükle ya da "rastgele karıştır ×N" + hız seviyesi; en zoru **turbo**: rastgele 110–170 ms/değişim), sonra "Kedi, nerede?" de. Kedi patisiyle bir bardağa dokunur, bardak kalkar.
 - **Dürüstlük:** model **sadece kedi kamerasının piksellerini** görür. Sabit bir kamera, sahnenin 64×32 gri görüntüsü, oyun zamanında 30 kare/sn; bir öncekinin aynısı olan kareler atlanır. Oyun durumu, değişim olayları ya da bardak konumları modele hiç verilmez; başlangıç bardağı da verilmez, kedi saklamayı izleyerek öğrenir. Kedi, seçim halkası ve kedinin gölgesi ayrı bir katmanda, kamera onları görmez. `tests/kedi.test.ts` model kodunun sahne ve animasyon modüllerine dokunmadığını, modele giden tek girdinin kamera karesi olduğunu denetler.
 - **Model:** küçük CNN (2→8→16→16 kanal; girdi = kare ve bir önceki kareyle farkı) → 32 özellik → GRU(32) → her adımda 3×3 bardak geçiş matrisi + 3 kanıt logiti. İnanç güncellemesi: `b_t ∝ (b_{t-1}·T_t) ⊙ exp(e_t)`. **27.044 parametre**, ONNX 111 KB, tarayıcıda kare başına ≈1 ms (WASM).
 - **Eğitim verisi:** aynı three.js sahnesi ve aynı kedi kamerasıyla headless Chrome'da render edilen 2.003 rastgele tur, 561.703 kare. Hız, değişim sayısı (0–40), elle/karışık değişim düzeni ve ışık rastgele. PyTorch (CPU), 40 epoch ≈ 94 dk × 4 iş parçacığı, her karede çapraz entropi. Ayrıntı ve yeniden üretim: `train-cat/NOTES.md`.
@@ -63,15 +63,9 @@ Oyuncağı üç bardaktan birinin altına sakla, istediğin kadar karıştır (t
   - boş/sabit kamera → olasılıklar %29,5–%36,1 arasında kalır;
   - aynalanmış kamera → aynalanmış cevap (240/240);
   - saklamadan sonra oyuncak her kareden silinse bile doğru (135/135); yani oyuncağı değil bardakları izliyor.
-  Beklediğim gibi hızlı karıştırmada şaşırmadı. Bu sahnede ve bu kamerayla ise gerçekten çözülmüş bir görev. Başka bardak, ışık ya da açı görse kör olur.
-- **🎭 Hile: sahte top çıkartması.** İstersen bardakların kedi tarafına oyuncağın düz bir resmini yapıştırırsın: bir bardağa, hepsine ya da boş olanlara, saklamadan önce veya sonra. Sen görmezsin, sol üstteki "kedinin gözü" penceresinde (modelin aldığı gerçek 64×32 kareler) görürsün. Model yeniden eğitilmedi, çıkartmayı hiç görmedi. Ölçüm (7 düzen × eğitimde görülmeyen 60 tur, `train-cat/eval_stick.py`):
-  - boş bir bardak (önce / sonra), iki boş bardak, üç bardak (önce / sonra), oyuncağın kendi bardağı (önce / sonra): her düzende **60/60 doğru**;
-  - toplamda **420/420**, çıkartmaya **0 kez** kandı.
-  Kedi oyuncağı saklama anında masada görüp sonra bardağın hareketini izliyor; hep orada duran bir resim ona yeni bir kanıt vermiyor. Hileli turlar dürüst sayaca yazılmaz; ayrı bir sayaçta (`kedi-x`) tutulur.
-- **😴 Uykulu kedi.** Kamera modele saniyede daha az kare verir (oyun zamanında 30 → 15 → 10 → 5; kareler aynı, sadece her 2./3./6. tik). Model yeniden eğitilmedi. Görselde ağır göz kapakları, sık göz kırpma, ara sıra esneme ve "zzz". Ölçüm, aynı 900 test turunda (`train-cat/eval_sleepy.py`, saklanan 30 kare/sn karelerden seyreltilerek):
-  - 30 kare/sn **900/900**, 15 kare/sn **764/900** (%84,9), 10 kare/sn **638/900** (%70,9), 5 kare/sn **426/900** (%47,3).
-  - 0 değişimde her kare hızında 20/20. 15 kare/sn yavaş, orta ve hızlıda (≥367 ms/değişim) hâlâ 180/180; "çok hızlı" ve "şimşek"te düşüyor. 5 kare/sn'de 1 değişimde bile hızlıda 7/20.
-  Uykulu turlar da ayrı sayaçta (`kedi-x`) tutulur. Test beslemeli (`__kediFeed`) turlar hiçbir sayaca yazılmaz.
+  Izgara hızlarında (≥164 ms) şaşırmadı; bu sahnede ve bu kamerayla görev çözülmüş durumda. Başka bardak, ışık ya da açı görse kör olur.
+- **🚀 Turbo seviyesi (meşru zorluk).** Menüde sensör hilesi yok: çıkartma da uykulu kedi de kaldırıldı, geriye kalan tek zorluk bardakların hızı. Turbo'da her değişim rastgele 110–170 ms sürer; kamera kare kaçırır ve kedi arada oyuncağı kaybeder. Taze tohumlarla ölçüm: ×10'da **%82**, ×30'da **%72**, ×50'de **%47**. Sabit çok kısa süreler aliasing rezonansları üretiyor (bazen şansın altına iniyor) — onları sömürmek yerine süreler rastgele.
+  Galibiyet serisi sayaçta 🔥 ile görünür (en iyi seri `localStorage`'da). Test beslemeli (`__kediFeed`) turlar hiçbir sayaca yazılmaz.
 - **Tüm zamanlar sayacı:** aynı Durable Object sınıfının `kedi` örneği: `GET /api/kedi/stats`, `POST /api/kedi/start`, `POST /api/kedi/result` `{winner: human|model, moves, gameId}`.
 - Ağırlıkları ileride Hugging Face'te yayımlayabilirim (henüz yok).
 - Yeniden üret: `node scripts/cdp-kedi-datagen.mjs http://localhost:5181 train-cat/data 2 2400 1000000`, `python3 train-cat/train.py train --epochs 40`, `python3 train-cat/export.py train-cat/ckpt/last.pt && python3 train-cat/eval.py train-cat/ckpt/last.pt`.
@@ -81,7 +75,7 @@ Coin ve dice'ta: 3D sahne (three.js, ahşap masa, lamba ışığı), LLM gibi to
 ## Teknoloji
 
 - **SvelteKit 3** + **Svelte 5**, **three.js**, **ONNX Runtime Web** (jsDelivr'dan tembel yükleme)
-- **Cloudflare Workers** (`@sveltejs/adapter-cloudflare`), Cloudflare Web Analytics
+- **Cloudflare Pages** (`@sveltejs/adapter-cloudflare`, Git entegrasyonu: `main`'e push = otomatik deploy), Cloudflare Web Analytics
 - **Ses**: tüm efektler Web Audio API ile anında sentezlenir (`src/lib/sound.ts`; ses dosyası yok, lisans/boyut derdi yok). İlk dokunuş/tuşta açılır; her oyunda 🔊/🔇 düğmesi ve **M** kısayolu, tercih `localStorage`'da saklanır. Ana sayfa sessiz.
 - `redirect-worker/`: eski `coinflip-ai` Worker'ı, yeni adrese 301 yönlendirme
 
@@ -93,7 +87,7 @@ Node **22+** gerekir.
 npm i
 npm run dev        # geliştirme sunucusu
 npm test           # her iki modelin dağılım testleri (1e6 örnek)
-npm run build && npx wrangler deploy
+npm run build:pages   # yerelden elle deploy yerine: main'e push, Pages otomatik derler/deploy eder
 python3 scripts/build-onnx.py && python3 scripts/build-onnx-dice.py   # ONNX modellerini yeniden üret (pip install onnx onnxruntime)
 ```
 
@@ -101,14 +95,14 @@ python3 scripts/build-onnx.py && python3 scripts/build-onnx-dice.py   # ONNX mod
 
 ## English
 
-**Absurdly tiny AI models.** Who needs a trillion parameters? Live at https://tiny-models.anil-oz.workers.dev (the old `coinflip-ai.anil-oz.workers.dev` address redirects here).
+**Absurdly tiny AI models.** Who needs a trillion parameters? Live at https://tiny-models.pages.dev (the old `coinflip-ai.anil-oz.workers.dev` address redirects here).
 
 - 🪙 **CoinFlip‑1P** (`/coin`): 1 parameter, `σ(w · z · 1.5)`, 50.0% accuracy (SOTA). Heads = Yes, Tails = No.
 - 🎲 **DiceRoll‑6P** (`/dice`): 6 parameters (one bias per face, all 1/6), `softmax((g + b) · 1.0)` over Gumbel noise, 16.7% accuracy (SOTA). Answers 1–6; confidence = softmax max; exactly uniform faces (see `npm test`).
 - 🎯 **Tavla‑1.6K** (`/tavla`): a *really trained* TD‑Gammon‑style backgammon net. Tesauro 198‑input encoding → 8 sigmoid hidden → 1 sigmoid (win probability): **1,601 parameters**, 6.6 KB ONNX. Trained by TD(λ=0.7) self‑play in pure numpy (`train/td.py`): 8 configs × 95 min in parallel on CPU, the shipped one played **381,954 games**. Held‑out eval, 5,000 games each: **99.7%** vs a random player, **75.3%** vs a pip‑count heuristic bot. Rules engine in Python (`train/bg.py`) and TS (`src/lib/tavla-engine.ts`), cross‑checked on 1,500 random positions (identical legal move sets); bar entry, hitting, bearing off, must‑use‑both / larger‑die, doubles; no doubling cube. In the browser: 1‑ply search, all legal moves scored in one ONNX `session.run`, TS fallback. 🤗 Model on Hugging Face: https://huggingface.co/hocestnonsatis/tavla-1.6k. **All‑time counter:** a global scoreboard (games, human / model wins, gammons) stored in one SQLite‑backed Durable Object in the small `stats-worker/` Worker (**tiny-models-stats**, Workers Free compatible), bound via `script_name`. API: `GET /api/tavla/stats`, `POST /api/tavla/start` (HMAC‑signed game ticket), `POST /api/tavla/result` `{winner, gammon, moves, gameId}` (once per ticket, ≥30 s, 13–2000 turns, 60 starts / 30 results per IP per hour). `?pos=` test games are never counted. Deploy the stats Worker first: `cd stats-worker && npx wrangler deploy`; secrets `TAVLA_SECRET`, `TAVLA_ADMIN`.
 - 🀄 **Okey‑257** (`/okey`): classic 4‑player Turkish okey, you vs 3 bots. Rules engine + exact set‑partition solver (wildcards, 12‑13‑1 runs, groups, 7 pairs) in Python (`train-okey/okey.py`) and TS (`src/lib/okey-engine.ts`), 0 mismatches vs brute force on 3,000 hands and identical TS↔Python results on 1,313 hands. Value net 14 hand features → 16 tanh → 1 sigmoid = **257 parameters** (1.4 KB ONNX), used 1‑ply (each discard scored in one `session.run`; pile draw valued by 8 sampled unseen tiles). Trained supervised in numpy on 1,467,046 positions from ≈46k greedy‑solver bot games (label = did this player win), ≈20 min × 7 CPU processes; pure TD self‑play from scratch was weak and one policy‑iteration round gave no gain. Held‑out eval (4,000 games each, model in seat 0, 25% baseline): **93.4%** vs 3 random bots, **24.0%** vs 3 greedy solver bots (the greedy bot itself scores 25.0% there) — i.e. on par with the greedy solver, not better. Full‑screen three.js table with a 2D fallback, drag/click rack, auto‑arrange, Finish validation with set highlight, streamed commentary with the bots' real estimates. All‑time counter: `GET /api/okey/stats`, `POST /api/okey/start`, `POST /api/okey/result` (own HMAC ticket kind, once per ticket, ≥20 s, 4–400 discards); `?test=win` games aren't counted. Notes: `train-okey/NOTES.md`.
 - 🐱 **Kedi‑27K** (`/kedi`): the shell game against a cat.
-  - **How to play:** hide the toy under one of three cups, then shuffle as much as you like (click‑click, drag, or "random shuffle ×N" with a speed slider). Then ask the cat; it taps a cup with its paw.
+  - **How to play:** hide the toy under one of three cups, then shuffle as much as you like (click‑click, drag, or "random shuffle ×N" with a speed level; hardest is **turbo**: random 110–170 ms per swap). Then ask the cat; it taps a cup with its paw.
   - **Pixels only:** the model sees nothing but the cat camera, a fixed 64×32 grayscale view at 30 frames/s of game time, with identical frames dropped. It gets no game state, swap events or cup positions, not even the starting cup: it watches you hide the toy. The cat itself, the selection ring and the cat's shadow are on a layer the camera cannot see. `tests/kedi.test.ts` checks the wiring.
   - **Model:** tiny CNN on the frame and the frame difference → GRU(32) → a per‑step 3×3 cup transition matrix plus evidence (belief update `b_t ∝ (b_{t-1}·T_t) ⊙ exp(e_t)`). **27,044 parameters**, 111 KB ONNX, ≈1 ms per frame in WASM.
   - **Training:** 2,003 random rounds / 561,703 frames rendered by the same three.js scene in headless Chrome. Speed, swap count (0–40), hand vs burst swaps and lighting are randomised. PyTorch CPU, 40 epochs ≈ 94 min × 4 threads.
@@ -118,9 +112,8 @@ python3 scripts/build-onnx.py && python3 scripts/build-onnx-dice.py   # ONNX mod
     - blank camera → 29.5–36.1%;
     - mirrored camera → mirrored answer 240/240;
     - toy erased from every frame after the hide → still right 135/135, so it tracks the cups, not the toy.
-  - I expected fast shuffles to fool it; they don't. Within this scene and camera the task is solved, but other cups, lights or angles would blind it.
-  - **🎭 Cheat: fake toy sticker.** Stick a flat picture of the toy on the cat‑facing side of one cup, all cups or the empty ones, before or after the hide. You only see it in the "cat's eye" inset, which shows the real 64×32 frames the model gets. The model was not retrained and never saw a sticker. Measured on 7 configs × 60 unseen rounds (`train-cat/eval_stick.py`): **60/60 in every config, 420/420 overall, fooled 0 times**. The cat locates the toy while it is hidden, then tracks cup motion, and a picture that is always there gives it no new evidence. Cheated rounds stay off the honest counter and go to a separate one (`kedi-x`).
-  - **😴 Sleepy cat.** The camera feeds the model fewer frames per second (game time 30 → 15 → 10 → 5; the same frames, only every 2nd/3rd/6th tick). The model was not retrained. Visuals: heavy lids, more blinking, the odd yawn and a "zzz". Measured on the same 900 held‑out rounds (`train-cat/eval_sleepy.py`, thinning the stored 30 fps frames): **30 fps 900/900, 15 fps 764/900 (84.9%), 10 fps 638/900 (70.9%), 5 fps 426/900 (47.3%)**. With 0 swaps it is 20/20 at every rate. 15 fps is still 180/180 at slow, medium and fast (≥367 ms per swap) and drops at very fast and lightning. Sleepy rounds also go to the separate `kedi-x` counter. Rounds using the test feed (`__kediFeed`) are never counted.
+  - It was not fooled at grid speeds (≥164 ms); within this scene and camera the task is solved, but other cups, lights or angles would blind it.
+  - **🚀 Turbo level (legit difficulty).** No sensor tricks in the menu: the sticker cheat and sleepy cat were removed, leaving cup speed as the only knob. At turbo each swap takes a random 110–170 ms; the camera skips frames and the cat sometimes loses the toy (fresh-seed measurement: **82%** at ×10, **72%** at ×30, **47%** at ×50). Fixed very short durations hit aliasing resonances (sometimes below chance) — exploiting those would be cheating, hence random durations. Your win streak shows as 🔥 (best streak in `localStorage`). Rounds using the test feed (`__kediFeed`) are never counted.
   - Counter: `/api/kedi/{stats,start,result}`. Weights may go to Hugging Face later. Notes: `train-cat/NOTES.md`.
 - ✊ RockPaperScissors‑3P and 🎱 Magic8Ball‑20P: coming soon.
 
@@ -128,4 +121,4 @@ Type an optional question, **hold** the button (or Space / Enter) and release. T
 
 Sound: every effect is synthesised on the fly with the Web Audio API (`src/lib/sound.ts`, no sample files, so no licensing or download size); audio starts on the first tap/key, each game has a 🔊/🔇 button plus the **M** shortcut, and the choice is remembered in `localStorage`. The hub is silent.
 
-Stack: SvelteKit 3, Svelte 5, three.js, ONNX Runtime Web, Cloudflare Workers. Run: Node 22, `npm i && npm run dev`, `npm test`, deploy with `npm run build && npx wrangler deploy`. Rebuild models: `python3 scripts/build-onnx.py && python3 scripts/build-onnx-dice.py`.
+Stack: SvelteKit 3, Svelte 5, three.js, ONNX Runtime Web, Cloudflare Pages. Run: Node 22, `npm i && npm run dev`, `npm test`. Deploy is automatic: push to `main` and Pages builds (`npm run build:pages` → `pages-dist/`) and deploys to tiny-models.pages.dev. Rebuild models: `python3 scripts/build-onnx.py && python3 scripts/build-onnx-dice.py`.
