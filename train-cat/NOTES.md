@@ -111,3 +111,8 @@ swap events or cup positions). Same three.js scene for training data (headless C
 - Manual click/drag swaps now run at the selected level's duration (turbo: random 110–170 ms).
 - Win streak/flame counter (localStorage best) under the main button. Rounds always use the normal ticket/counter now.
 - Independent leakage re-audit (fresh seeds 20000000+, shipped ONNX): normal 180/180; truncate-after-hide 46% vs final (100% vs hide slot); final-frame-only 35%; no-hide-frames 33%; shuffled post-hide order 49%; mirror flips answer 100%. The cat tracks visible motion; no answer channel exists in the inputs.
+
+## S5 Pages Git auto-deploy + cleanup
+- Site moved from the manually deployed Worker (`tiny-models.anil-oz.workers.dev`) to a Cloudflare Pages project `tiny-models` (**tiny-models.pages.dev**) connected to this GitHub repo: push to `main` → Pages build (`npm run build:pages`: adapter output + esbuild bundle into `pages-dist/`) → production. First Git build 045735b: success. `wrangler.jsonc` main/assets now point at `pages-dist/`; the hand-run deploy (`wrangler deploy` + `pages deploy` + esbuild bundle) is gone.
+- Bindings on Pages (production + preview): `TAVLA_STATS` Durable Object (namespace of `tiny-models-stats`, unchanged), regenerated `TAVLA_SECRET`/`TAVLA_ADMIN` secrets, `NODE_VERSION=22` (+`.nvmrc`).
+- Cleanup on the account: old `tiny-models` Worker deleted (superseded by Pages); `coinflip-ai` redirect Worker kept and repointed to `tiny-models.pages.dev`; `tiny-models-stats` kept (hosts the DO). Unrelated `nodus-community` D1/R2 resources were left untouched.

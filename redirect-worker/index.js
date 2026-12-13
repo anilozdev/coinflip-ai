@@ -1,6 +1,6 @@
 // Old address coinflip-ai.anil-oz.workers.dev → permanent redirect to the Tiny Models hub.
 // /, /tr, /de, /es, /fr (± trailing slash) → /coin, /tr/coin, …; anything else keeps its path.
-const TARGET = 'https://tiny-models.anil-oz.workers.dev';
+const TARGET = 'https://tiny-models.pages.dev';
 export default {
 	fetch(req) {
 		const url = new URL(req.url);
