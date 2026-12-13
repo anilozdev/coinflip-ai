@@ -104,3 +104,10 @@ swap events or cup positions). Same three.js scene for training data (headless C
 - Honest counter at deploy: 5 games after the last reset (real visitors), so it is NOT reset any more; only kedi-x (our smoke rounds) is reset.
 - Tests: kedix ↔ kedi tickets do not cross-verify; sleepy i18n (5 langs, placeholders), table completeness, stride wiring.
 - Deploy 9bcec229 (first), then 9eff25de (feedTainted). wrangler "fetch failed" ×3–4 again before success.
+
+## S4 simple menu + legit difficulty (no sensor tricks)
+- Removed from the menu: sticker cheat card and sleepy-cat fps selector (and their card tables, i18n and stats files). Cheating the cat's sensors is out; the only difficulty knob left is how fast the cups move.
+- Speed slider replaced by 4 levels: 700 ms / 300 ms / 150 ms fixed (cat still ~100%) + turbo: random 110–170 ms per swap. Turbo measured on fresh seeds (never trained on, shipped ONNX): ×10 → 49/60 (82%), ×30 → 43/60 (72%), ×50 → 28/60 (47%). Fixed durations below the trained range collapse non-monotonically (130 ms → 33%, 100 ms → 25%, 80 ms → 18%, 45 ms → 48% at ×30) — aliasing resonances, deliberately not used; randomised turbo durations avoid exploiting a resonance.
+- Manual click/drag swaps now run at the selected level's duration (turbo: random 110–170 ms).
+- Win streak/flame counter (localStorage best) under the main button. Rounds always use the normal ticket/counter now.
+- Independent leakage re-audit (fresh seeds 20000000+, shipped ONNX): normal 180/180; truncate-after-hide 46% vs final (100% vs hide slot); final-frame-only 35%; no-hide-frames 33%; shuffled post-hide order 49%; mirror flips answer 100%. The cat tracks visible motion; no answer channel exists in the inputs.

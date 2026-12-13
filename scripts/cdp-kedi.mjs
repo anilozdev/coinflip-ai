@@ -21,8 +21,9 @@ async function hideAt(b, slot) {
 	throw new Error('never reached shuffle');
 }
 const PAIRS = [[0, 1], [1, 2], [0, 2], [2, 1], [1, 0], [2, 0]];
-async function setShuffle(b, n, speed) {
-	await b.ev(`(() => { const r = document.querySelector('.speed input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, '${speed}'); r.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+const setLevel = (b, lvl) => b.ev(`document.querySelectorAll('.lvls .seg button')[${lvl}].click()`);
+async function setShuffle(b, n, lvl) {
+	await setLevel(b, lvl);
 	for (let k = 0; k < 60; k++) { const cur = await b.ev('+document.querySelector(".stepper b").textContent'); if (cur === n) break; await b.ev(`document.querySelectorAll('.stepper button')[${cur > n ? 0 : 1}].click()`); }
 }
 async function finish(b) {
@@ -31,8 +32,8 @@ async function finish(b) {
 	if (!(await b.waitFor('window.__kediUi().phase === "over"', 120000))) throw new Error('never finished');
 	await sleep(800); const u = await ui(b); await b.ev('window.__kediFeed("normal")'); return u;
 }
-/** Real-user style: k hand swaps by click-click or drag (gapMs pause after each), optionally then shuffle ×n at a slider value. */
-async function manual(b, { slot, k, mode, gapMs, n = 0, speed = 0.5, seed = 1 }) {
+/** Real-user style: k hand swaps by click-click or drag (gapMs pause after each), optionally then shuffle ×n at a difficulty level (0 calm … 3 turbo). */
+async function manual(b, { slot, k, mode, gapMs, n = 0, lvl = 1, seed = 1 }) {
 	if ((await ui(b)).phase === 'over') await b.ev('document.querySelector("button.primary").click()');
 	await b.waitFor('window.__kediUi().phase === "hide"', 30000);
 	await hideAt(b, slot);
@@ -47,11 +48,11 @@ async function manual(b, { slot, k, mode, gapMs, n = 0, speed = 0.5, seed = 1 })
 		await sleep(30); if ((await ui(b)).queued + (await ui(b)).swaps > before) sent++;
 		await sleep(gapMs);
 	}
-	if (n) { await b.waitFor('window.__kediUi().queued === 0', 60000); await setShuffle(b, n, speed); await b.ev('document.querySelector(".sh").click()'); }
+	if (n) { await b.waitFor('window.__kediUi().queued === 0', 60000); await setShuffle(b, n, lvl); await b.ev('document.querySelector(".sh").click()'); }
 	const u = await finish(b);
-	return { slot, k, mode, gapMs, n, speed, sent, swaps: u.swaps, frames: u.nFrames, probs: u.probs.map((p) => +p.toFixed(4)), cat: u.result.cat, choice: u.result.choice, real: u.result.real };
+	return { slot, k, mode, gapMs, n, lvl, sent, swaps: u.swaps, frames: u.nFrames, probs: u.probs.map((p) => +p.toFixed(4)), cat: u.result.cat, choice: u.result.choice, real: u.result.real };
 }
-async function round(b, { slot = 1, hand = true, n = 0, speed = null, feed = 'normal', shot = null }) {
+async function round(b, { slot = 1, hand = true, n = 0, lvl = null, feed = 'normal', shot = null }) {
 	if ((await ui(b)).phase === 'over') await b.ev('document.querySelector("button.primary").click()');
 	await b.waitFor('window.__kediUi().phase === "hide"', 30000);
 	await b.ev(`window.__kediFeed(${JSON.stringify(feed)})`);
@@ -61,7 +62,7 @@ async function round(b, { slot = 1, hand = true, n = 0, speed = null, feed = 'no
 		await b.click(a.x, a.y); await sleep(150); await b.click(d.x, d.y); await sleep(200);
 	}
 	if (n) {
-		await b.ev(`(() => { const r = document.querySelector('.speed input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, '${speed ?? 0.35}'); r.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+		await setLevel(b, lvl ?? 1);
 		for (let k = 0; k < 60 && (await b.ev('+document.querySelector(".stepper b").textContent')) !== n; k++) await b.ev(`document.querySelectorAll('.stepper button')[${(await b.ev('+document.querySelector(".stepper b").textContent')) > n ? 0 : 1}].click()`);
 		await b.ev('document.querySelector(".sh").click()');
 	}
@@ -73,14 +74,14 @@ async function round(b, { slot = 1, hand = true, n = 0, speed = null, feed = 'no
 	await sleep(1500);
 	if (shot) await b.shot(shot + '-reveal.png');
 	const u = await ui(b); await b.ev('window.__kediFeed("normal")');
-	return { slot, n, speed, feed, swaps: u.swaps, frames: u.nFrames, probs: u.probs.map((p) => +p.toFixed(4)), cat: u.result.cat, choice: u.result.choice, real: u.result.real, engine: u.engine, msPer: +u.msPer.toFixed(3) };
+	return { slot, n, lvl, feed, swaps: u.swaps, frames: u.nFrames, probs: u.probs.map((p) => +p.toFixed(4)), cat: u.result.cat, choice: u.result.choice, real: u.result.real, engine: u.engine, msPer: +u.msPer.toFixed(3) };
 }
 // 1) desktop 1920×1080, Turkish, real rounds + screenshots
 {
 	const b = await launch({ width: 1920, height: 1080 });
 	await b.nav(`${origin}/tr/kedi`); await b.waitFor('!!window.__kediUi && window.__kediUi().phase === "hide"', 90000);
 	await sleep(1200); if (shots) await b.shot(`${shots}-desktop-hide.png`);
-	out.rounds.push(await round(b, { slot: 1, hand: true, n: 5, speed: 0.3, shot: shots ? `${shots}-desktop` : null }));
+	out.rounds.push(await round(b, { slot: 1, hand: true, n: 5, lvl: 1, shot: shots ? `${shots}-desktop` : null }));
 	if (shots) { await b.ev('document.querySelector("details").open = true; document.querySelector(".panel").scrollTop = 1e6'); await sleep(400); await b.shot(`${shots}-desktop-card.png`); await b.ev('document.querySelector("details").open = false'); }
 	out.errors.push(...b.logs.filter((l) => l.type === 'error' || l.type === 'exception' || l.type === 'warning').map((l) => `desktop: ${l.text}`));
 	out.engineDesktop = (await ui(b)).engine;
@@ -90,20 +91,20 @@ async function round(b, { slot = 1, hand = true, n = 0, speed = null, feed = 'no
 {
 	const b = await launch({ width: 960, height: 540 });
 	await b.nav(`${origin}/kedi`); await b.waitFor('!!window.__kediUi && window.__kediUi().phase === "hide"', 90000);
-	for (const [slot, n, speed] of [[0, 3, 0.3], [2, 6, 0.5], [1, 10, 0.7], [0, 8, 0.95]]) out.rounds.push(await round(b, { slot, hand: false, n, speed }));
-	for (const slot of [0, 2]) out.blank.push(await round(b, { slot, hand: false, n: 4, speed: 0.3, feed: 'blank' }));
+	for (const [slot, n, lvl] of [[0, 3, 1], [2, 6, 1], [1, 10, 2], [0, 8, 2], [1, 30, 3], [2, 50, 3]]) out.rounds.push(await round(b, { slot, hand: false, n, lvl }));
+	for (const slot of [0, 2]) out.blank.push(await round(b, { slot, hand: false, n: 4, lvl: 1, feed: 'blank' }));
 	for (const slot of [0, 2]) out.mirror.push(await round(b, { slot, hand: false, n: 0, feed: 'mirror' }));
 	out.errors.push(...b.logs.filter((l) => l.type === 'error' || l.type === 'exception' || l.type === 'warning').map((l) => `small: ${l.text}`));
 	b.close();
 }
-// 2b) real-user style manual swaps (clicks + drags, rapid and slow) and the slider extremes 0 / 1 (outside the 0.1–0.95 grid)
+// 2b) real-user style manual swaps (clicks + drags, rapid and slow) and the level extremes (calm / turbo, outside the 0.1–0.95 grid)
 {
 	const b = await launch({ width: 960, height: 540 });
 	await b.nav(`${origin}/kedi`); await b.waitFor('!!window.__kediUi && window.__kediUi().phase === "hide"', 90000);
 	const plan = [
 		{ slot: 1, k: 4, mode: 'click', gapMs: 900 }, { slot: 0, k: 6, mode: 'click', gapMs: 0 }, { slot: 2, k: 4, mode: 'drag', gapMs: 600 },
-		{ slot: 1, k: 6, mode: 'drag', gapMs: 0 }, { slot: 0, k: 3, mode: 'click', gapMs: 100, n: 12, speed: 1 }, { slot: 2, k: 2, mode: 'drag', gapMs: 100, n: 20, speed: 1 },
-		{ slot: 1, k: 0, mode: 'click', gapMs: 0, n: 30, speed: 1 }, { slot: 0, k: 0, mode: 'click', gapMs: 0, n: 6, speed: 0 }, { slot: 2, k: 5, mode: 'click', gapMs: 2500 }
+		{ slot: 1, k: 6, mode: 'drag', gapMs: 0 }, { slot: 0, k: 3, mode: 'click', gapMs: 100, n: 12, lvl: 3 }, { slot: 2, k: 2, mode: 'drag', gapMs: 100, n: 20, lvl: 3 },
+		{ slot: 1, k: 0, mode: 'click', gapMs: 0, n: 30, lvl: 3 }, { slot: 0, k: 0, mode: 'click', gapMs: 0, n: 6, lvl: 0 }, { slot: 2, k: 5, mode: 'click', gapMs: 2500 }
 	];
 	for (const [i, p] of plan.entries()) { try { out.manual.push(await manual(b, { ...p, seed: 17 + i * 31 })); } catch (e) { out.errors.push(`manual #${i}: ${e.message}`); out.manual.push({ ...p, error: e.message, phase: (await ui(b)).phase }); } }
 	out.errors.push(...b.logs.filter((l) => l.type === 'error' || l.type === 'exception' || l.type === 'warning').map((l) => `manual: ${l.text}`));
