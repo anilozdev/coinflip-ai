@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { LANGS, type Lang } from './i18n';
 	import { OG_LOCALE, SITE, urlFor, type Slug } from './site';
-	let { lang, slug, title, desc, image, siteName = 'Tiny Models', jsonLd }: { lang: Lang; slug: Slug; title: string; desc: string; image: string; siteName?: string; jsonLd: object } = $props();
+	let { lang, slug, title, desc, image, siteName = 'Tiny Models', langs = LANGS.map((l) => l.code), jsonLd }: { lang: Lang; slug: Slug; title: string; desc: string; image: string; siteName?: string; langs?: Lang[]; jsonLd: object } = $props();
 	const ld = $derived(JSON.stringify(jsonLd).replace(/</g, '\\u003c'));
 </script>
 
@@ -9,7 +9,7 @@
 	<title>{title}</title>
 	<meta name="description" content={desc} />
 	<link rel="canonical" href={urlFor(lang, slug)} />
-	{#each LANGS as l (l.code)}<link rel="alternate" hreflang={l.code} href={urlFor(l.code, slug)} />{/each}
+	{#each langs as code (code)}<link rel="alternate" hreflang={code} href={urlFor(code, slug)} />{/each}
 	<link rel="alternate" hreflang="x-default" href={urlFor('en', slug)} />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content={siteName} />
@@ -21,7 +21,7 @@
 	<meta property="og:image:height" content="630" />
 	<meta property="og:image:alt" content={title} />
 	<meta property="og:locale" content={OG_LOCALE[lang]} />
-	{#each LANGS.filter((l) => l.code !== lang) as l (l.code)}<meta property="og:locale:alternate" content={OG_LOCALE[l.code]} />{/each}
+	{#each langs.filter((code) => code !== lang) as code (code)}<meta property="og:locale:alternate" content={OG_LOCALE[code]} />{/each}
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={title} />
 	<meta name="twitter:description" content={desc} />

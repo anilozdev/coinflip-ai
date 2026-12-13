@@ -16,6 +16,12 @@ cpSync(src, out, {
 	recursive: true,
 	filter: (p) => !p.replaceAll('\\', '/').endsWith('/_worker.js')
 });
+// The adapter does not clean its output dir and does not copy every prerendered
+// page (blog routes were missing above), so lay the canonical prerender output
+// on top: .svelte-kit/output/prerendered/{pages,dependencies}/ mirrors the URLs.
+for (const dir of ['.svelte-kit/output/prerendered/pages', '.svelte-kit/output/prerendered/dependencies']) {
+	if (existsSync(dir)) cpSync(dir, out, { recursive: true });
+}
 await build({
 	entryPoints: [entry],
 	bundle: true,

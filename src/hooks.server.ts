@@ -20,7 +20,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
 	// English URLs ("/", "/coin", "/dice", "/tavla", "/okey", "/kedi") for non-English visitors → their language URL, so URL, canonical, hreflang and <html lang> always agree.
 	// Crawlers (no Accept-Language) and English visitors get the English page.
-	if ((pathname === '/' || pathname === '/coin' || pathname === '/dice' || pathname === '/tavla' || pathname === '/okey' || pathname === '/kedi') && !event.isDataRequest && !event.url.searchParams.has('lang')) {
+	// url.searchParams is unavailable while prerendering; treat that as "explicit lang" (no redirect attempt).
+	let hasLangParam = true;
+	try { hasLangParam = event.url.searchParams.has('lang'); } catch { /* prerendering */ }
+	if ((pathname === '/' || pathname === '/coin' || pathname === '/dice' || pathname === '/tavla' || pathname === '/okey' || pathname === '/kedi' || pathname === '/blog' || pathname.startsWith('/blog/')) && !event.isDataRequest && !hasLangParam) {
 		const l = preferred(event.request.headers.get('cookie'), event.request.headers.get('accept-language'));
 		if (l) { event.setHeaders({ vary: 'Accept-Language, Cookie', 'cache-control': 'private, no-store' }); redirect(302, `/${l}${pathname === '/' ? '' : pathname}`); }
 		event.setHeaders({ vary: 'Accept-Language, Cookie' });

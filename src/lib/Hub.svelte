@@ -49,6 +49,7 @@
 <main>
 	<header>
 		<span class="brand"><span class="dot"></span> Tiny Models</span>
+		<a class="bloglink" href={lang === 'tr' ? '/tr/blog' : '/blog'}>Blog</a>
 		<select class="lang" aria-label="Language" value={lang} onchange={(e) => setLang(e.currentTarget.value as Lang)}>
 			{#each LANGS as l (l.code)}<option value={l.code}>{l.code.toUpperCase()} · {l.name}</option>{/each}
 		</select>
@@ -101,6 +102,8 @@
 	.brand { font-weight: 800; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }
 	.dot { width: 9px; height: 9px; border-radius: 50%; background: #36e27e; box-shadow: 0 0 12px #36e27e; }
 	.lang { font: inherit; font-size: 12px; color: #eae6da; background: #14141f; border: 1px solid #ffffff2a; border-radius: 99px; padding: 5px 8px; cursor: pointer; }
+	.bloglink { font-size: 12px; color: #eae6da; background: #14141f; border: 1px solid #ffffff2a; border-radius: 99px; padding: 5px 10px; text-decoration: none; }
+	.bloglink:hover { border-color: #ffffff55; }
 	.hero { text-align: center; margin: 7vh 0 5vh; }
 	h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(44px, 9vw, 92px); letter-spacing: 0.03em; background: linear-gradient(180deg, #fff3c4, #e0a33a 60%, #8a5a14); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 24px #ffb34055); }
 	.hero p { max-width: 620px; margin: 10px auto 0; line-height: 1.55; opacity: 0.85; }
