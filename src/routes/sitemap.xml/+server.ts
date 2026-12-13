@@ -42,6 +42,6 @@ export function GET() {
 		urls.push(entry(`${SITE}/blog/${p.slug}`, lastmod, blogAlternates(`/blog/${p.slug}`)));
 		urls.push(entry(`${SITE}/tr/blog/${p.slug}`, lastmod, blogAlternates(`/blog/${p.slug}`)));
 	}
-	const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
+	const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 	return new Response(xml, { headers: { 'content-type': 'application/xml' } });
 }
